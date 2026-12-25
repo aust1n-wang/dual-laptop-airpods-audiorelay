@@ -24,74 +24,77 @@ Windows 11 (Output -> Virtual Audio Device)
    AirPods (or Multi-Output Device)
 ```
 
-## Prerequisites
+## Prerequisites & Tools
 
-- **Windows 11** laptop and **MacBook** connected directly with a **single Ethernet cable** (use a USB-C/Thunderbolt Ethernet adapter on macOS if needed)
-- **AudioRelay** installed on both Windows 11 and macOS
-- A **Virtual** audio output device on Windows 11 (**AudioRelay** includes a virtual audio output option; alternatively, you can install a separate virtual cable driver such as **VB-Cable** if preferred)
-- **AirPods** paired to macOS
+- **[AudioRelay](https://audiorelay.net/downloads)** — closed-source, free-to-use desktop utility installed on both Windows 11 and macOS. *(This repository documents the configuration workflow only; no software is redistributed.)*
+- **[VB-Cable](https://vb-audio.com/Cable/)** *(optional)* — free virtual audio cable driver for Windows if you prefer a dedicated virtual output device instead of AudioRelay's built-in virtual audio option.
+- **Audio MIDI Setup** — built into macOS (no download required; used only for the optional Multi-Output Device setup).
+- **Hardware** — a single **direct Ethernet cable**, plus a USB-C/Thunderbolt Ethernet adapter if either laptop lacks an RJ45 port.
+- **AirPods** paired to your MacBook.
 
 ## Step-by-Step Setup
 
-### 1. Direct Ethernet Link (No Router Required)
+### Step 1: Direct Ethernet Connection
 
-1. Connect the Windows 11 laptop and MacBook directly with a single Ethernet cable.
-2. Configure each laptop's Ethernet interface so both sit on the same private subnet—either let **link-local (APIPA)** addressing assign automatically, or set **manual static addresses** (*example only—no default gateway or DNS required*):
-   - **Windows 11** (`Settings → Network & internet → Ethernet → IP assignment → Edit → Manual`):
-     - IP address: `192.168.10.1`
-     - Subnet mask: `255.255.255.0`
-     - Gateway / DNS: *(leave blank)*
-   - **MacBook** (`System Settings → Network → Ethernet → Details → TCP/IP → Manually`):
-     - IP address: `192.168.10.2`
-     - Subnet mask: `255.255.255.0`
-     - Router / DNS: *(leave blank)*
-3. Verify connectivity before launching AudioRelay by running `ping <other-laptop-address>` from either machine's terminal. *(Note: Windows Defender Firewall blocks ICMP `ping` requests by default, so a timed-out ping does not necessarily mean the cable or Ethernet link is broken.)*
-4. **Firewall & Local Network permissions:**
-   - **Windows 11:** Ensure the direct Ethernet network profile is set to **Private**, and allow **AudioRelay** through **Windows Defender Firewall** on Private networks if auto-discovery doesn't see it.
-   - **macOS:** Allow **Local Network** access for **AudioRelay** in `System Settings → Privacy & Security → Local Network`.
+1. Plug one end of the Ethernet cable into your Windows 11 laptop and the other into your MacBook (via an adapter if needed).
+2. Confirm both operating systems detect a connected Ethernet adapter.
 
-### 2. Windows 11 (Server & Output Switching)
+### Step 2: Static IP Setup & Link Verification
 
-1. Open **AudioRelay** on Windows 11 and switch to the **Server** tab.
-2. Select the **Virtual** audio device as the source being streamed to the MacBook. *(AudioRelay includes a virtual audio output option; alternatively, you can install a separate virtual cable driver such as VB-Cable if preferred.)*
-3. **Switching workflow:**
-   - **Shared AirPods mode:** Set the Windows 11 system sound output to the **Virtual** audio device so audio flows straight into AudioRelay instead of the laptop speakers.
-   - **Normal Windows mode:** Switch Windows 11 system sound output back to your built-in laptop speakers whenever you want standalone playback.
+Configure both Ethernet interfaces on the same private subnet so no router is required. *(The addresses below are an example—leave Gateway/Router and DNS blank so normal internet traffic stays on Wi-Fi.)*
 
-### 3. MacBook (Receiver & Output)
+- **Windows 11** (`Settings → Network & internet → Ethernet → IP assignment → Edit → Manual`):
+  - **IP address:** `192.168.10.1`
+  - **Subnet mask:** `255.255.255.0`
+  - **Gateway / DNS:** *(leave blank)*
+  - Set the Ethernet network profile to **Private** (`Network profile type → Private`).
+- **MacBook** (`System Settings → Network → Ethernet → Details → TCP/IP → Manually`):
+  - **IP address:** `192.168.10.2`
+  - **Subnet mask:** `255.255.255.0`
+  - **Router / DNS:** *(leave blank)*
 
-1. Connect your **AirPods** to your MacBook and confirm they are selected as the active **Output** device in **System Settings → Sound**.
-2. Open **AudioRelay** on macOS and switch to the **Player** tab.
-3. Under **Audio device**, select your **AirPods** (or **System default** to follow your active macOS output).
-4. In the **Servers** list, click your Windows 11 laptop to connect—or enter its direct Ethernet address manually if auto-discovery is blocked.
+**Optional link check:** Run `ping 192.168.10.1` from macOS (or `ping 192.168.10.2` from Windows). Windows Defender Firewall blocks ICMPv4 Echo Requests by default, so a timed-out ping does not automatically mean the Ethernet link is broken.
 
-#### Optional: Multi-Output Device (Audio MIDI Setup)
+### Step 3: Windows 11 AudioRelay Server
 
-When you want audio sent to AirPods **and** another output device at the same time on macOS:
+1. Open **AudioRelay** on Windows 11 and go to the **Server** tab.
+2. Select your **Virtual** audio device (AudioRelay's virtual option or **VB-Cable**) as the audio source being streamed.
+3. If prompted by **Windows Defender Firewall**, allow **AudioRelay** on **Private** networks.
+4. **Output switching workflow:**
+   - **Shared AirPods mode:** Set Windows 11 system sound output to the **Virtual** audio device so all Windows audio routes into AudioRelay instead of the built-in speakers.
+   - **Normal Windows mode:** Switch Windows 11 system sound output back to your laptop speakers when you are done sharing audio.
+
+### Step 4: macOS AudioRelay Receiver & AirPods Output
+
+1. Confirm your **AirPods** are connected to the MacBook and selected in `System Settings → Sound → Output`.
+2. Open **AudioRelay** on macOS. When prompted, allow **Local Network** access (`System Settings → Privacy & Security → Local Network`).
+3. Go to the **Player** tab and set **Audio device** to **AirPods** (or **System default** to follow macOS output).
+4. Connect directly to the Windows Ethernet IP (e.g., **`192.168.10.1`**) instead of relying solely on auto-discovery—this ensures audio traffic routes over the **direct Ethernet cable** rather than Wi-Fi.
+
+### Optional: macOS Multi-Output Device (Audio MIDI Setup)
+
+If you want Windows/macOS audio played through **AirPods** and another output device simultaneously:
 
 1. Open **Audio MIDI Setup** on macOS (`Cmd + Space` → `Audio MIDI Setup`).
-2. Click **`+`** in the bottom-left corner → **Create Multi-Output Device**.
-3. Check **AirPods** alongside any other desired output device.
-4. Choose your **Primary Device / Clock Source** and leave **Drift Correction** **unchecked** on it, then check **Drift Correction** on the **secondary** device(s) to keep playback in sync and prevent audio drift.
-5. Select the new **Multi-Output Device** as the output in AudioRelay (or macOS **System Settings → Sound**).
+2. Click **`+`** (bottom-left) → **Create Multi-Output Device**.
+3. Check **AirPods** along with any other output device(s) you want to use.
+4. Choose your **Primary Device / Clock Source** and leave **Drift Correction** **unchecked** on it; check **Drift Correction** on every **secondary** device to keep playback synchronized.
+5. Select the new **Multi-Output Device** as the output in AudioRelay (or macOS `System Settings → Sound`).
 
-## Latency & Quality Tuning
+## Latency & Audio Quality Tuning
 
-- **Wired advantage:** Using a direct Ethernet cable removes Wi-Fi congestion, packet loss, and router hops, letting you run lower buffer sizes reliably.
-- **Buffer size:** Start with the default buffer size and step down gradually until you reach the lowest setting that stays free of crackling for gaming or video.
-- **Sample rate:** Match sample rates across Windows (Virtual device) and macOS (AirPods / Multi-Output Device) where supported (e.g., 48 kHz) to avoid unnecessary resampling overhead.
+- **Confirm Ethernet routing:** Connecting by the Windows static Ethernet IP (e.g., `192.168.10.1`) avoids Wi-Fi jitter, router hops, and accidental wireless routing.
+- **Buffer size trade-off:** Start with AudioRelay's default buffer. Step it down gradually for tighter lip-sync in video/gaming, and nudge it back up if you hear crackling.
+- **Match sample rates:** Set the Windows Virtual device and macOS output device to matching sample rates where supported (e.g., `48 kHz`) to minimize resampling overhead.
 
-## Quick Troubleshooting
+## Troubleshooting
 
-- **Server not discovered on macOS:** Check the direct Ethernet IP/subnet settings, verify the Windows Ethernet profile is **Private**, allow **AudioRelay** through Windows Defender Firewall, confirm **Local Network** permission is enabled on macOS (`System Settings → Privacy & Security → Local Network`), and try connecting manually using the Windows Server tab address.
-- **No sound in AirPods on Windows:** Double-check that Windows 11 system output is switched to the **Virtual** audio device, AudioRelay Server is running, and macOS AudioRelay Player is connected with **AirPods** (or your **Multi-Output Device**) selected.
-- **Audio crackling or sync drift:** Increase the AudioRelay buffer size slightly, and if using a macOS Multi-Output Device, verify **Drift Correction** is checked on secondary devices only (unchecked on the Primary Device / Clock Source).
-- **Disconnected after sleep/wake:** Reconnect in the macOS AudioRelay **Player** tab and confirm Windows output is still set to the **Virtual** device.
-
-## Tools Used
-
-- **AudioRelay** — low-latency local network audio streaming (Server on Windows 11, Player on macOS)
-- **Windows 11** — audio source with **Virtual** output device switching (AudioRelay virtual device or VB-Cable)
-- **macOS** — audio receiver with **Audio MIDI Setup** (optional Multi-Output Device + Drift Correction)
-- **Direct Ethernet Cable** — dedicated point-to-point link between both laptops
-- **AirPods** — unified wireless playback
+| Issue | Likely Cause | Fix |
+| :--- | :--- | :--- |
+| **MacBook cannot discover Windows server** | Windows Firewall blocking Private network, macOS Local Network permission disabled, or subnet mismatch. | Set Windows Ethernet profile to **Private**, allow **AudioRelay** in Windows Firewall, enable **Local Network** for AudioRelay on macOS (`System Settings → Privacy & Security → Local Network`), and connect directly by the Ethernet IP (e.g., `192.168.10.1`). |
+| **`ping` times out** | Windows Firewall blocks ICMPv4 Echo Request by default. | Check Ethernet link status/adapter lights on both laptops, confirm both use the same subnet (e.g., `192.168.10.x` / `255.255.255.0`), and test AudioRelay directly by IP. |
+| **Connected, but no audio in AirPods** | Windows output still set to speakers instead of Virtual, wrong output selected in macOS AudioRelay, or muted volume. | Switch Windows system output to the **Virtual** device, verify **AirPods** (or your **Multi-Output Device**) is selected in AudioRelay Player, and check volume/mute on both laptops. |
+| **Audio crackling, dropouts, or high latency** | Traffic routing over Wi-Fi instead of Ethernet, buffer set too low/high, or mismatched sample rates. | Reconnect explicitly to the Windows Ethernet IP (`192.168.10.1`), adjust the buffer slightly upward for stability (or downward for lower latency), and match sample rates (e.g., `48 kHz`). |
+| **Double audio or echo from Windows speakers** | Windows audio is still playing locally in addition to being streamed. | Set Windows 11 system output solely to the **Virtual** audio device while in shared AirPods mode. |
+| **Audio stops after sleep/wake or unplugging cable** | Ethernet interface reset or AudioRelay dropped the session. | Confirm both Ethernet adapters show connected status, verify the Windows Server tab is running, and reconnect/restart AudioRelay on macOS. |
+| **Audio drift or out-of-sync with Multi-Output Device** | Incorrect **Drift Correction** configuration in macOS Audio MIDI Setup. | Open **Audio MIDI Setup**, leave **Drift Correction** **unchecked** on the Primary Device / Clock Source, and check it on secondary output device(s). |
